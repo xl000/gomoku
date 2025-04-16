@@ -1,0 +1,95 @@
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Sabaki</title>
+    <meta name="author" content="Yichuan Shen" />
+
+    <link rel="shortcut icon" href="./build/icon.ico" type="image/x-icon" />
+    <link rel="stylesheet" type="text/css" href="./style/app.css" />
+    <link rel="stylesheet" type="text/css" href="./style/index.css" />
+    <link rel="stylesheet" type="text/css" href="./style/comments.css" />
+  </head>
+  <body>
+    <script src="./bundle.js"></script>
+    <!-- 新增：全局禁用 Tooltip 的代码 -->
+    <script>
+      // 第一步：立即移除所有现有 title
+      document.querySelectorAll('[title]').forEach(el => {
+        el.removeAttribute('title')
+      })
+
+      // 第二步：拦截后续动态生成的 title
+      new MutationObserver(mutations => {
+        mutations.forEach(({ target }) => {
+          if (target.hasAttribute('title')) {
+            target.removeAttribute('title')
+          }
+        })
+      }).observe(document, {
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['title']
+      })
+
+      // 第三步：覆盖 title 属性设置（终极拦截）
+      Object.defineProperty(Element.prototype, 'title', {
+        set: function(value) {
+          this.dataset.title = value // 保存到 dataset 但不设置真实 title
+        },
+        get: function() {
+          return this.dataset.title || ''
+        },
+        configurable: true
+      })
+      // ---------------------------------------------------------
+
+      
+      // 新增“去除主题棋子圆圈标记”功能：动态删除特定 circle 元素的代码
+      const removeCircle = () => {
+        // 使用精确的 CSS 选择器定位元素
+        const circle = document.querySelector(
+          'circle[cx="0.5"][cy="0.5"][r="0.18"][vector-effect="non-scaling-stroke"]'
+        )
+        if (circle) circle.remove()
+      }
+
+      // 初始执行一次
+      removeCircle()
+
+      // 监听 DOM 变化
+      new MutationObserver(() => {
+        removeCircle()
+      }).observe(document.documentElement, {
+        subtree: true,
+        childList: true,
+        attributes: false,
+        characterData: false
+      })
+      // ---------------------------------------------------------
+
+      // 新增“去除死子相关渲染效果”功能：动态删除 shudan-ghost 元素的代码
+      const removeShudanGhost = () => {
+        const elements = document.querySelectorAll('.shudan-ghost')
+        elements.forEach(element => {
+          element.remove()
+        })
+      }
+
+      // 初始执行一次
+      removeShudanGhost()
+
+      // 监听 DOM 变化
+      new MutationObserver(() => {
+        removeShudanGhost()
+      }).observe(document.documentElement, {
+        subtree: true,
+        childList: true,
+        attributes: false,
+        characterData: false
+      })
+
+    </script>
+  </body>
+</html> 
