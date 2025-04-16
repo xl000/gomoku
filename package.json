@@ -107,7 +107,7 @@
     "react-markdown": "^8.0.3",
     "remark-breaks": "^3.0.2",
     "rimraf": "^3.0.2",
-    "uuid": "^7.0.3",
+    "uuid": "^11.1.0",
     "winston": "^3.2.1"
   },
   "devDependencies": {
